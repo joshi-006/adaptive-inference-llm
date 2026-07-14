@@ -94,6 +94,14 @@ with st.sidebar:
     )
     st.session_state.force_gemini = force_gemini
 
+    gemini_model = st.selectbox(
+        "Gemini Model",
+        options=["gemini-pro", "gemini-1.5-flash", "gemini-1.5-pro"],
+        index=1,
+        help="Select the Gemini model to use for API inference."
+    )
+    st.session_state.gemini_model = gemini_model
+
     st.markdown("---")
     st.markdown("**Inference Strategies:**")
     st.markdown("- **Baseline**: Local model (No cache)")
@@ -154,7 +162,7 @@ if prompt:
             elif strategy == "speculative":
                 answer, _ = generate_speculative(prompt, max_new_tokens=MAX_NEW_TOKENS)
             else:
-                answer, _ = generate_gemini(prompt, api_key=st.session_state.gemini_api_key)
+                answer, _ = generate_gemini(prompt, api_key=st.session_state.gemini_api_key, model_name=st.session_state.gemini_model)
             
             latency = (time.time() - start_time) * 1000
             status.update(label="✨ Response Ready!", state="complete", expanded=False)
