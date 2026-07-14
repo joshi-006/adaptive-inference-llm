@@ -37,7 +37,7 @@ def generate_baseline(user_input, max_new_tokens=200):
             top_p=0.9,
             top_k=50,
             temperature=0.8,
-            repetition_penalty=1.5
+            repetition_penalty=1.1
         )
 
     end_time = time.time()
