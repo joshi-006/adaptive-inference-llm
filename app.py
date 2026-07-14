@@ -86,6 +86,13 @@ with st.sidebar:
         help="Provide a Gemini API Key to enable high-quality cloud offloading for complex queries."
     )
     st.session_state.gemini_api_key = user_api_key
+    
+    force_gemini = st.checkbox(
+        "Force Cloud Gemini (API)",
+        value=st.session_state.get("force_gemini", False),
+        help="Directly route all queries to the Gemini API."
+    )
+    st.session_state.force_gemini = force_gemini
 
     st.markdown("---")
     st.markdown("**Inference Strategies:**")
@@ -130,7 +137,10 @@ if prompt:
             
             # 1. Select Strategy
             has_api_key = len(st.session_state.gemini_api_key.strip()) > 0
-            strategy = choose_strategy(prompt, has_gemini_api_key=has_api_key)
+            if has_api_key and st.session_state.force_gemini:
+                strategy = "gemini"
+            else:
+                strategy = choose_strategy(prompt, has_gemini_api_key=has_api_key)
             st.write(f"✅ Selected `{strategy}` strategy.")
             
             # 2. Run Inference
