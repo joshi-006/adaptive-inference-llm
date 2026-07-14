@@ -4,3 +4,4 @@ accelerate
 bitsandbytes
 streamlit
 torchvision
+google-generativeai

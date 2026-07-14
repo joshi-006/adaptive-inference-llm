@@ -25,6 +25,7 @@ from inference.baseline import generate_baseline
 from inference.kv_cache import generate_kv_cache
 from inference.quantized import generate_quantized
 from inference.speculative import generate_speculative
+from inference.gemini_api import generate_gemini
 
 print("Device:", "cuda" if torch.cuda.is_available() else "cpu")
 print(f"Testing with model: {MODEL_NAME}...")
@@ -37,7 +38,8 @@ strategies = {
     "baseline": generate_baseline,
     "kv_cache": generate_kv_cache,
     "quantized": generate_quantized,
-    "speculative": generate_speculative
+    "speculative": generate_speculative,
+    "gemini": generate_gemini
 }
 
 for name, gen_func in strategies.items():

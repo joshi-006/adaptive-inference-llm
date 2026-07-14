@@ -5,6 +5,8 @@ from inference.baseline import generate_baseline
 from inference.kv_cache import generate_kv_cache
 from inference.quantized import generate_quantized
 from inference.speculative import generate_speculative
+from inference.gemini_api import generate_gemini
+from config.settings import GEMINI_API_KEY
 from utils.text_formatter import format_response
 
 
@@ -20,7 +22,8 @@ def run_cli():
             break
 
         # Choose strategy
-        strategy = choose_strategy(user_input)
+        has_api_key = len(GEMINI_API_KEY.strip()) > 0
+        strategy = choose_strategy(user_input, has_gemini_api_key=has_api_key)
 
         # Run inference
         if strategy == "baseline":
@@ -32,8 +35,11 @@ def run_cli():
         elif strategy == "quantized":
             answer, latency = generate_quantized(user_input)
 
-        else:
+        elif strategy == "speculative":
             answer, latency = generate_speculative(user_input)
+
+        else:
+            answer, latency = generate_gemini(user_input)
 
         # Format response
         answer = format_response(answer)

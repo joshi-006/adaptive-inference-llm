@@ -2,13 +2,14 @@ import streamlit as st
 import time
 from controller.strategy_selector import choose_strategy
 from utils.text_formatter import format_response
-from config.settings import MAX_NEW_TOKENS
+from config.settings import MAX_NEW_TOKENS, GEMINI_API_KEY
 
 # Import inference methods
 from inference.baseline import generate_baseline
 from inference.kv_cache import generate_kv_cache
 from inference.quantized import generate_quantized
 from inference.speculative import generate_speculative
+from inference.gemini_api import generate_gemini
 
 # -------------------------------
 # UI Styling (Rich Aesthetics)
@@ -16,7 +17,7 @@ from inference.speculative import generate_speculative
 st.set_page_config(
     page_title="Adaptive AI Assistant",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="auto"
 )
 
 st.markdown("""
@@ -76,6 +77,24 @@ st.markdown("""
 # -------------------------------
 # Sidebar / Header
 # -------------------------------
+with st.sidebar:
+    st.header("⚙️ Configuration")
+    user_api_key = st.text_input(
+        "Google Gemini API Key",
+        value=st.session_state.get("gemini_api_key", GEMINI_API_KEY),
+        type="password",
+        help="Provide a Gemini API Key to enable high-quality cloud offloading for complex queries."
+    )
+    st.session_state.gemini_api_key = user_api_key
+
+    st.markdown("---")
+    st.markdown("**Inference Strategies:**")
+    st.markdown("- **Baseline**: Local model (No cache)")
+    st.markdown("- **KV Cache**: Local model (Optimized)")
+    st.markdown("- **Quantized**: Local model (Low VRAM)")
+    st.markdown("- **Speculative**: Local model (Fast)")
+    st.markdown("- **Gemini**: Cloud API (High Quality)")
+
 st.markdown("<h1>Adaptive AI Study Assistant</h1>", unsafe_allow_html=True)
 st.markdown("<p class='subtitle'>Smart inference strategy selection for lightning-fast learning</p>", unsafe_allow_html=True)
 
@@ -110,7 +129,8 @@ if prompt:
         with st.status("🧠 Selecting strategy and thinking...", expanded=True) as status:
             
             # 1. Select Strategy
-            strategy = choose_strategy(prompt)
+            has_api_key = len(st.session_state.gemini_api_key.strip()) > 0
+            strategy = choose_strategy(prompt, has_gemini_api_key=has_api_key)
             st.write(f"✅ Selected `{strategy}` strategy.")
             
             # 2. Run Inference
@@ -121,8 +141,10 @@ if prompt:
                 answer, _ = generate_kv_cache(prompt, max_new_tokens=MAX_NEW_TOKENS)
             elif strategy == "quantized":
                 answer, _ = generate_quantized(prompt, max_new_tokens=MAX_NEW_TOKENS)
-            else:
+            elif strategy == "speculative":
                 answer, _ = generate_speculative(prompt, max_new_tokens=MAX_NEW_TOKENS)
+            else:
+                answer, _ = generate_gemini(prompt, api_key=st.session_state.gemini_api_key)
             
             latency = (time.time() - start_time) * 1000
             status.update(label="✨ Response Ready!", state="complete", expanded=False)
