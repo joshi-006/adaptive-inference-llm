@@ -5,3 +5,4 @@ bitsandbytes
 streamlit
 torchvision
 google-generativeai
+python-dotenv

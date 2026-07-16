@@ -1,4 +1,8 @@
 import os
+from dotenv import load_dotenv
+
+# Load local .env variables
+load_dotenv()
 
 MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"
 DRAFT_MODEL_NAME = "Qwen/Qwen2.5-0.5B-Instruct"
