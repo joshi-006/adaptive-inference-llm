@@ -1,24 +1,22 @@
-def choose_strategy(user_input, memory_limit=800, has_gemini_api_key=False):
+def is_factual_query(user_input):
     """
-    Select best inference strategy based on input characteristics
+    Detect if the user query requires current, real-time, or factual information
     """
-
-    prompt_length = len(user_input)
     user_input_lower = user_input.lower()
-
-    # Define complex factual question triggers
-    complex_triggers = [
-        "explain", "what is", "how does", "who is", "who was", 
-        "difference between", "describe", "write a", "compare", 
-        "why is", "why does", "role of"
+    factual_triggers = [
+        "current", "latest", "present", "now", "today", "recent",
+        "who is the", "who is", "who was", "president", "prime minister", 
+        "news", "ceo", "population of", "capital of", "weather in", 
+        "stock price", "winner of", "won the", "minister of"
     ]
+    return any(trigger in user_input_lower for trigger in factual_triggers)
 
-    # 🔥 Rule 0: Gemini API Cloud Offloading
-    if has_gemini_api_key:
-        if any(trigger in user_input_lower for trigger in complex_triggers):
-            return "gemini"
-        if memory_limit < 400:
-            return "gemini"
+
+def choose_strategy(user_input, memory_limit=800):
+    """
+    Select best local inference strategy based on input characteristics
+    """
+    prompt_length = len(user_input)
 
     # 🔥 Rule 1: Long queries → KV Cache
     if prompt_length > 150:

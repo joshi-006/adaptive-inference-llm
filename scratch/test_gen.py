@@ -25,7 +25,7 @@ from inference.baseline import generate_baseline
 from inference.kv_cache import generate_kv_cache
 from inference.quantized import generate_quantized
 from inference.speculative import generate_speculative
-from inference.gemini_api import generate_gemini
+from inference.gemini_api import retrieve_factual_context
 
 print("Device:", "cuda" if torch.cuda.is_available() else "cpu")
 print(f"Testing with model: {MODEL_NAME}...")
@@ -38,8 +38,7 @@ strategies = {
     "baseline": generate_baseline,
     "kv_cache": generate_kv_cache,
     "quantized": generate_quantized,
-    "speculative": generate_speculative,
-    "gemini": generate_gemini
+    "speculative": generate_speculative
 }
 
 for name, gen_func in strategies.items():
@@ -51,4 +50,14 @@ for name, gen_func in strategies.items():
         print(f"[{name}] Snippet: '{answer[:100]}...'")
     except Exception as e:
         print(f"[{name}] Error: {e}")
+
+# Add a test block for Gemini factual context retrieval
+print("\nTesting Gemini Factual Context Retrieval (RAG)...")
+test_factual_prompt = "Who is the current Prime Minister of India?"
+try:
+    facts, facts_latency = retrieve_factual_context(test_factual_prompt)
+    print(f"[Gemini RAG] Latency: {facts_latency:.2f}ms")
+    print(f"[Gemini RAG] Retrieved Facts:\n{facts}")
+except Exception as e:
+    print(f"[Gemini RAG] Error: {e}")
 

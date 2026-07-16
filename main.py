@@ -1,11 +1,11 @@
 # CLI version of Adaptive AI Study Assistant
 
-from controller.strategy_selector import choose_strategy
+from controller.strategy_selector import choose_strategy, is_factual_query
 from inference.baseline import generate_baseline
 from inference.kv_cache import generate_kv_cache
 from inference.quantized import generate_quantized
 from inference.speculative import generate_speculative
-from inference.gemini_api import generate_gemini
+from inference.gemini_api import retrieve_factual_context
 from config.settings import GEMINI_API_KEY
 from utils.text_formatter import format_response
 
@@ -21,25 +21,47 @@ def run_cli():
             print("Goodbye!")
             break
 
-        # Choose strategy
+        # Check if factual context is needed (RAG)
         has_api_key = len(GEMINI_API_KEY.strip()) > 0
-        strategy = choose_strategy(user_input, has_gemini_api_key=has_api_key)
+        factual_augmented = False
+        factual_context = ""
+        
+        if has_api_key and is_factual_query(user_input):
+            print("🔍 Retrieving real-time factual context from Gemini API...")
+            factual_context, _ = retrieve_factual_context(user_input)
+            if not factual_context.startswith("Error"):
+                factual_augmented = True
+                print("✅ Facts retrieved successfully.")
+            else:
+                print(f"⚠️ {factual_context}")
+                factual_context = ""
+
+        # Choose local strategy
+        strategy = choose_strategy(user_input)
+        strategy_display = f"{strategy} (Gemini Augmented)" if factual_augmented else strategy
+
+        # Augment prompt if needed
+        augmented_prompt = user_input
+        if factual_augmented:
+            augmented_prompt = f"""Use the following verified facts to answer the student's question accurately:
+Facts:
+{factual_context}
+
+Question: {user_input}
+Answer:"""
 
         # Run inference
         if strategy == "baseline":
-            answer, latency = generate_baseline(user_input)
+            answer, latency = generate_baseline(augmented_prompt)
 
         elif strategy == "kv_cache":
-            answer, latency = generate_kv_cache(user_input)
+            answer, latency = generate_kv_cache(augmented_prompt)
 
         elif strategy == "quantized":
-            answer, latency = generate_quantized(user_input)
-
-        elif strategy == "speculative":
-            answer, latency = generate_speculative(user_input)
+            answer, latency = generate_quantized(augmented_prompt)
 
         else:
-            answer, latency = generate_gemini(user_input)
+            answer, latency = generate_speculative(augmented_prompt)
 
         # Format response
         answer = format_response(answer)
@@ -48,8 +70,9 @@ def run_cli():
         print("\nAssistant:")
         print(answer)
 
-        print(f"\n- Strategy: {strategy}")
+        print(f"\n- Strategy: {strategy_display}")
         print(f"- Latency: {latency:.2f} ms\n")
+
 
 
 if __name__ == "__main__":
