@@ -2,7 +2,7 @@ import streamlit as st
 import time
 from controller.strategy_selector import choose_strategy, is_factual_query
 from utils.text_formatter import format_response
-from config.settings import MAX_NEW_TOKENS, GEMINI_API_KEY
+from config.settings import MAX_NEW_TOKENS, GEMINI_API_KEY, GEMINI_MODEL_NAME
 
 # Import inference methods
 from inference.baseline import generate_baseline
@@ -79,30 +79,11 @@ st.markdown("""
 # -------------------------------
 with st.sidebar:
     st.header("⚙️ Configuration")
-    
-    force_gemini = st.checkbox(
-        "Force Factual Augmentation",
-        value=st.session_state.get("force_gemini", False),
-        help="Force the Gemini API to retrieve context facts for all queries."
-    )
-    st.session_state.force_gemini = force_gemini
-
-    gemini_model = st.selectbox(
-        "Gemini Model",
-        options=["gemini-pro", "gemini-1.5-flash", "gemini-1.5-pro"],
-        index=1,
-        help="Select the Gemini model for fact retrieval."
-    )
-    st.session_state.gemini_model = gemini_model
-
-    st.markdown("---")
     st.markdown("**Local Inference Strategies:**")
     st.markdown("- **Baseline**: Local model (No cache)")
     st.markdown("- **KV Cache**: Local model (Optimized)")
     st.markdown("- **Quantized**: Local model (Low VRAM)")
     st.markdown("- **Speculative**: Local model (Fast)")
-    st.markdown("---")
-    st.markdown("💡 **Gemini API** is used under-the-hood to retrieve real-time facts for current affairs queries (RAG).")
 
 st.markdown("<h1>Adaptive AI Study Assistant</h1>", unsafe_allow_html=True)
 st.markdown("<p class='subtitle'>Smart inference strategy selection for lightning-fast learning</p>", unsafe_allow_html=True)
@@ -143,19 +124,19 @@ if prompt:
             factual_augmented = False
             factual_context = ""
             
-            if has_api_key and (is_factual or st.session_state.force_gemini):
-                st.write("🔍 Retrieving real-time factual context from Gemini API...")
-                factual_context, _ = retrieve_factual_context(prompt, api_key=GEMINI_API_KEY, model_name=st.session_state.gemini_model)
+            if has_api_key and is_factual:
+                st.write("🔍 Retrieving factual context...")
+                factual_context, _ = retrieve_factual_context(prompt, api_key=GEMINI_API_KEY, model_name=GEMINI_MODEL_NAME)
                 if not factual_context.startswith("Error"):
                     factual_augmented = True
                     st.write("✅ Factual context loaded successfully.")
                 else:
-                    st.write(f"⚠️ {factual_context}")
+                    st.write("⚠️ Factual context retrieval failed. Proceeding in offline mode...")
                     factual_context = ""
 
             # 2. Select Local Strategy
             strategy = choose_strategy(prompt)
-            strategy_display = f"{strategy} (Gemini Augmented)" if factual_augmented else strategy
+            strategy_display = f"{strategy} (Factual Augmented)" if factual_augmented else strategy
             st.write(f"✅ Selected `{strategy}` local strategy.")
             
             # 3. Augment Prompt if needed

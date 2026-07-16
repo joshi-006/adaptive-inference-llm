@@ -27,18 +27,18 @@ def run_cli():
         factual_context = ""
         
         if has_api_key and is_factual_query(user_input):
-            print("🔍 Retrieving real-time factual context from Gemini API...")
+            print("🔍 Retrieving factual context...")
             factual_context, _ = retrieve_factual_context(user_input)
             if not factual_context.startswith("Error"):
                 factual_augmented = True
-                print("✅ Facts retrieved successfully.")
+                print("✅ Factual context loaded successfully.")
             else:
-                print(f"⚠️ {factual_context}")
+                print("⚠️ Factual context retrieval failed. Proceeding in offline mode...")
                 factual_context = ""
 
         # Choose local strategy
         strategy = choose_strategy(user_input)
-        strategy_display = f"{strategy} (Gemini Augmented)" if factual_augmented else strategy
+        strategy_display = f"{strategy} (Factual Augmented)" if factual_augmented else strategy
 
         # Augment prompt if needed
         augmented_prompt = user_input
