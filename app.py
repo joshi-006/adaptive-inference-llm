@@ -79,13 +79,6 @@ st.markdown("""
 # -------------------------------
 with st.sidebar:
     st.header("⚙️ Configuration")
-    user_api_key = st.text_input(
-        "Google Gemini API Key",
-        value=st.session_state.get("gemini_api_key", GEMINI_API_KEY),
-        type="password",
-        help="Provide a Gemini API Key to enable high-quality cloud offloading for complex queries."
-    )
-    st.session_state.gemini_api_key = user_api_key
     
     force_gemini = st.checkbox(
         "Force Factual Augmentation",
@@ -145,14 +138,14 @@ if prompt:
         with st.status("🧠 Selecting strategy and thinking...", expanded=True) as status:
             
             # 1. Perform Factual Context Retrieval (RAG)
-            has_api_key = len(st.session_state.gemini_api_key.strip()) > 0
+            has_api_key = len(GEMINI_API_KEY.strip()) > 0
             is_factual = is_factual_query(prompt)
             factual_augmented = False
             factual_context = ""
             
             if has_api_key and (is_factual or st.session_state.force_gemini):
                 st.write("🔍 Retrieving real-time factual context from Gemini API...")
-                factual_context, _ = retrieve_factual_context(prompt, api_key=st.session_state.gemini_api_key, model_name=st.session_state.gemini_model)
+                factual_context, _ = retrieve_factual_context(prompt, api_key=GEMINI_API_KEY, model_name=st.session_state.gemini_model)
                 if not factual_context.startswith("Error"):
                     factual_augmented = True
                     st.write("✅ Factual context loaded successfully.")
